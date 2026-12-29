@@ -1,4 +1,5 @@
 import os
+import random
 from pathlib import Path
 
 import streamlit as st
@@ -12,20 +13,40 @@ except Exception:
     PASSWORD = os.getenv("APP_PASSWORD", "")
 PASSWORD = PASSWORD or "changeme"
 
-st.set_page_config(page_title="FileShare", page_icon="📁", layout="wide")
-st.title("📁 FileShare — Office ↔ Personal")
-st.caption("Upload on one laptop, download on the other.")
+st.set_page_config(page_title="Number Quest", page_icon="🎮", layout="wide")
 
 if not st.session_state.get("auth"):
-    if PASSWORD == "changeme":
-        st.warning("No password set — using default `changeme`. Set `APP_PASSWORD` in secrets/env before deploying.")
-    pw = st.text_input("Password", type="password")
-    if st.button("Login"):
-        if pw == PASSWORD:
-            st.session_state.auth = True
-            st.rerun()
+    st.title("🎮 Number Quest")
+    st.write("I picked a number between 1 and 10. Can you guess it?")
+    if "secret" not in st.session_state:
+        st.session_state.secret = random.randint(1, 10)
+        st.session_state.tries = 0
+    guess = st.number_input("Your guess", min_value=1, max_value=10, step=1)
+    if st.button("Guess"):
+        st.session_state.tries += 1
+        if guess == st.session_state.secret:
+            st.success(f"🎉 Correct in {st.session_state.tries} tries! Click New game to play again.")
+            st.session_state.secret = random.randint(1, 10)
+            st.session_state.tries = 0
+        elif guess < st.session_state.secret:
+            st.info("Too low — try a bigger number ⬆")
         else:
-            st.error("Wrong password")
+            st.info("Too high — try a smaller number ⬇")
+    if st.button("New game"):
+        st.session_state.secret = random.randint(1, 10)
+        st.session_state.tries = 0
+        st.rerun()
+
+    with st.expander("Staff login"):
+        if PASSWORD == "changeme":
+            st.warning("No password set — using default `changeme`. Set `APP_PASSWORD` in secrets/env before deploying.")
+        pw = st.text_input("Password", type="password")
+        if st.button("Login"):
+            if pw == PASSWORD:
+                st.session_state.auth = True
+                st.rerun()
+            else:
+                st.error("Wrong password")
     st.stop()
 
 if st.button("Logout"):
