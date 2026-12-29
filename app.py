@@ -86,16 +86,21 @@ if st.button("Logout"):
     st.rerun()
 
 # --- Upload (Excel-first; files are stored/downloaded byte-for-byte) ---
+if "upload_key" not in st.session_state:
+    st.session_state.upload_key = 0
 uploaded_files = st.file_uploader(
     "Upload Excel file(s)",
     type=["xlsx", "xlsm", "xls", "csv"],
     accept_multiple_files=True,
+    key=f"uploader-{st.session_state.upload_key}",
 )
 if uploaded_files:
     for uploaded in uploaded_files:
         dest = UPLOAD_DIR / Path(uploaded.name).name
         dest.write_bytes(uploaded.getvalue())
     st.toast(f"Saved {len(uploaded_files)} file(s) — now download it on your other laptop.")
+    # Rotate the widget key so the uploader clears instead of re-saving on rerun.
+    st.session_state.upload_key += 1
     st.rerun()
 
 # --- Files ---
