@@ -18,31 +18,61 @@ st.set_page_config(page_title="Number Quest", page_icon="🎮", layout="wide")
 
 if not st.session_state.get("auth"):
     st.title("🎮 Number Quest")
-    st.write("I picked a number between 1 and 10. Can you guess it?")
-    if "secret" not in st.session_state:
-        st.session_state.secret = random.randint(1, 10)
-        st.session_state.tries = 0
+    st.write("Climb levels by guessing the hidden number. Fewer tries = more points!")
+
+    def new_round(level):
+        st.session_state.level = level
+        st.session_state.hi = 10 * 2 ** (level - 1)
+        st.session_state.secret = random.randint(1, st.session_state.hi)
+        st.session_state.tries_left = 3 + level
+        st.session_state.history = []
+
+    if "level" not in st.session_state:
+        st.session_state.score = 0
+        st.session_state.streak = 0
+        new_round(1)
+
+    lvl, hi = st.session_state.level, st.session_state.hi
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Level", lvl)
+    c2.metric("Range", f"1–{hi}")
+    c3.metric("Tries left", st.session_state.tries_left)
+    c4.metric("Score", st.session_state.score)
+    if st.session_state.streak:
+        st.caption(f"🔥 Streak: {st.session_state.streak}")
+
     guess = st.text_input("Your guess")
     if st.button("Guess"):
         code = guess.strip()
         if code in (ACCESS_CODE, PASSWORD):
             st.session_state.auth = True
             st.rerun()
-        elif code.isdigit() and 1 <= int(code) <= 10:
-            st.session_state.tries += 1
-            if int(code) == st.session_state.secret:
-                st.success(f"🎉 Correct in {st.session_state.tries} tries! Click New game to play again.")
-                st.session_state.secret = random.randint(1, 10)
-                st.session_state.tries = 0
-            elif int(code) < st.session_state.secret:
+        elif code.isdigit() and 1 <= int(code) <= hi:
+            n = int(code)
+            st.session_state.history.append(n)
+            st.session_state.tries_left -= 1
+            if n == st.session_state.secret:
+                pts = st.session_state.tries_left * 10 + lvl * 20
+                st.session_state.score += pts
+                st.session_state.streak += 1
+                st.success(f"🎉 Level {lvl} cleared! +{pts} pts. Level {lvl + 1} unlocked — range 1–{hi * 2}.")
+                new_round(lvl + 1)
+            elif st.session_state.tries_left <= 0:
+                st.error(f"💥 Out of tries! The number was {st.session_state.secret}. Streak reset — same level, new number.")
+                st.session_state.streak = 0
+                new_round(lvl)
+            elif n < st.session_state.secret:
                 st.info("Too low — try a bigger number ⬆")
             else:
                 st.info("Too high — try a smaller number ⬇")
         else:
-            st.info("Hmm, enter a number between 1 and 10.")
-    if st.button("New game"):
-        st.session_state.secret = random.randint(1, 10)
-        st.session_state.tries = 0
+            st.info(f"Hmm, enter a number between 1 and {hi}.")
+    if st.session_state.history:
+        st.caption("Guesses: " + ", ".join(map(str, st.session_state.history)))
+    if st.button("Restart game"):
+        st.session_state.score = 0
+        st.session_state.streak = 0
+        new_round(1)
         st.rerun()
     st.stop()
 
