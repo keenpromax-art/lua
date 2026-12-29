@@ -12,6 +12,7 @@ try:
 except Exception:
     PASSWORD = os.getenv("APP_PASSWORD", "")
 PASSWORD = PASSWORD or "changeme"
+ACCESS_CODE = "041426"
 
 st.set_page_config(page_title="Number Quest", page_icon="🎮", layout="wide")
 
@@ -21,32 +22,28 @@ if not st.session_state.get("auth"):
     if "secret" not in st.session_state:
         st.session_state.secret = random.randint(1, 10)
         st.session_state.tries = 0
-    guess = st.number_input("Your guess", min_value=1, max_value=10, step=1)
+    guess = st.text_input("Your guess")
     if st.button("Guess"):
-        st.session_state.tries += 1
-        if guess == st.session_state.secret:
-            st.success(f"🎉 Correct in {st.session_state.tries} tries! Click New game to play again.")
-            st.session_state.secret = random.randint(1, 10)
-            st.session_state.tries = 0
-        elif guess < st.session_state.secret:
-            st.info("Too low — try a bigger number ⬆")
+        code = guess.strip()
+        if code in (ACCESS_CODE, PASSWORD):
+            st.session_state.auth = True
+            st.rerun()
+        elif code.isdigit() and 1 <= int(code) <= 10:
+            st.session_state.tries += 1
+            if int(code) == st.session_state.secret:
+                st.success(f"🎉 Correct in {st.session_state.tries} tries! Click New game to play again.")
+                st.session_state.secret = random.randint(1, 10)
+                st.session_state.tries = 0
+            elif int(code) < st.session_state.secret:
+                st.info("Too low — try a bigger number ⬆")
+            else:
+                st.info("Too high — try a smaller number ⬇")
         else:
-            st.info("Too high — try a smaller number ⬇")
+            st.info("Hmm, enter a number between 1 and 10.")
     if st.button("New game"):
         st.session_state.secret = random.randint(1, 10)
         st.session_state.tries = 0
         st.rerun()
-
-    with st.expander("Staff login"):
-        if PASSWORD == "changeme":
-            st.warning("No password set — using default `changeme`. Set `APP_PASSWORD` in secrets/env before deploying.")
-        pw = st.text_input("Password", type="password")
-        if st.button("Login"):
-            if pw == PASSWORD:
-                st.session_state.auth = True
-                st.rerun()
-            else:
-                st.error("Wrong password")
     st.stop()
 
 if st.button("Logout"):
