@@ -85,12 +85,17 @@ if st.button("Logout"):
     st.session_state.auth = False
     st.rerun()
 
-# --- Upload ---
-uploaded = st.file_uploader("Upload a file", type=None)
-if uploaded:
-    dest = UPLOAD_DIR / Path(uploaded.name).name
-    dest.write_bytes(uploaded.getvalue())
-    st.success(f"Saved `{dest.name}` ({len(uploaded.getvalue())/1024:.0f} KB) — now download it on your other laptop.")
+# --- Upload (Excel-first; files are stored/downloaded byte-for-byte) ---
+uploaded_files = st.file_uploader(
+    "Upload Excel file(s)",
+    type=["xlsx", "xlsm", "xls", "csv"],
+    accept_multiple_files=True,
+)
+if uploaded_files:
+    for uploaded in uploaded_files:
+        dest = UPLOAD_DIR / Path(uploaded.name).name
+        dest.write_bytes(uploaded.getvalue())
+    st.toast(f"Saved {len(uploaded_files)} file(s) — now download it on your other laptop.")
     st.rerun()
 
 # --- Files ---
