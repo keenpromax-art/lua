@@ -1,6 +1,9 @@
 [server]
 maxUploadSize = 50
-enableXsrfProtection = true
+# Streamlit Cloud uploads return 403 on PUT /_stcore/upload_file when the XSRF
+# cookie doesn't match; Cloud disables XSRF for apps anyway, so turn it off.
+enableXsrfProtection = false
+enableCORS = false
 
 [browser]
 gatherUsageStats = false
