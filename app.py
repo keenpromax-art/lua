@@ -89,8 +89,8 @@ if st.button("Logout"):
 if "upload_key" not in st.session_state:
     st.session_state.upload_key = 0
 uploaded_files = st.file_uploader(
-    "Upload Excel file(s)",
-    type=["xlsx", "xlsm", "xls", "csv"],
+    "Upload Excel / TXT / HTML file(s)",
+    type=["xlsx", "xlsm", "xls", "csv", "txt", "html", "htm"],
     accept_multiple_files=True,
     key=f"uploader-{st.session_state.upload_key}",
 )
