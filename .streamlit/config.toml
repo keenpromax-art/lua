@@ -1,4 +1,9 @@
 [server]
 maxUploadSize = 50
-enableXsrfProtection = false
-enableCORS = false
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1F3864"
