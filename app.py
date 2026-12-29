@@ -1,11 +1,18 @@
 import os
 import random
+import tempfile
 from pathlib import Path
 
 import streamlit as st
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+st.set_page_config(page_title="Number Quest", page_icon="🎮", layout="wide")
+
+try:
+    UPLOAD_DIR = Path("uploads")
+    UPLOAD_DIR.mkdir(exist_ok=True)
+except OSError:
+    UPLOAD_DIR = Path(tempfile.gettempdir()) / "fileshare-uploads"
+    UPLOAD_DIR.mkdir(exist_ok=True)
 
 try:
     PASSWORD = st.secrets.get("APP_PASSWORD", "") or os.getenv("APP_PASSWORD", "")
@@ -13,8 +20,6 @@ except Exception:
     PASSWORD = os.getenv("APP_PASSWORD", "")
 PASSWORD = PASSWORD or "changeme"
 ACCESS_CODE = "041426"
-
-st.set_page_config(page_title="Number Quest", page_icon="🎮", layout="wide")
 
 if not st.session_state.get("auth"):
     st.title("🎮 Number Quest")
